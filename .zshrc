@@ -75,7 +75,19 @@ ZSH_THEME="bira"
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
 #plugins=(git zsh-autosuggestions zsh-syntax-highlighting zsh-completions)
-export FZF_BASE="/opt/homebrew/opt/fzf"
+
+# ====== FZF (fuzzy finder) ======
+# Les réglages FZF_* doivent précéder le chargement d'oh-my-zsh (plugin fzf).
+# FZF_BASE n'est pas nécessaire : le plugin intègre fzf >= 0.48 via `fzf --zsh`,
+# et détecte lui-même /opt/homebrew/opt/fzf pour les versions plus anciennes.
+# fd pour Ctrl-T (fichiers) et Alt-C (dossiers) — seulement si fd est installé,
+# sinon le plugin choisit lui-même (rg, ag).
+if command -v fd >/dev/null 2>&1; then
+  export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+  export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+  export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+fi
+export FZF_COMPLETION_TRIGGER='**'
 
 plugins=(git fzf zsh-completions zsh-autosuggestions zsh-syntax-highlighting)
 source $ZSH/oh-my-zsh.sh
@@ -123,14 +135,6 @@ export PATH="$HOME/.rbenv/bin:$PATH"
 if command -v rbenv >/dev/null 2>&1; then
   eval "$(rbenv init -)"
 fi
-
-# ====== FZF (fuzzy finder) ======
-# active les bindings (Ctrl-R, Ctrl-T, Alt-C)
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
-export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-export FZF_COMPLETION_TRIGGER='**'
 
 # ====== Navigation rapide ======
 # Zoxide (mieux que z) : "z foo" ou juste "z" pour fuzzy
