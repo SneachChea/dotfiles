@@ -46,9 +46,11 @@ fi
 setopt correct
 
 # ====== Bandeau système ======
-# Seulement dans un terminal de premier niveau : pas dans tmux, les shells
-# imbriqués ni ceux lancés par des outils (agents, scripts, éditeurs)
-if [[ $SHLVL -eq 1 ]]; then
+# Uniquement dans un terminal de premier niveau : le filtre SHLVL + TMUX
+# couvre tmux ouvert depuis un shell, les shells imbriqués et ceux lancés
+# par des outils ; il n'attrape pas les environnements qui ne transmettent
+# pas SHLVL (tmux sous systemd, docker exec, sudo -i).
+if [[ $SHLVL -eq 1 && -z $TMUX ]] && command -v fastfetch >/dev/null 2>&1; then
   fastfetch
 fi
 
