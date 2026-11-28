@@ -1,6 +1,9 @@
 # ====== PATH ======
 # Homebrew (macOS Apple Silicon) — ajouté seulement s'il est installé
 [ -d /opt/homebrew/bin ] && export PATH="$PATH:/opt/homebrew/bin"
+# pipx — doit précéder le garde fd du bloc FZF ci-dessous (fd y est
+# installé par install_linux.sh sur Debian)
+export PATH="$PATH:$HOME/.local/bin"
 
 # ====== Oh My Zsh ======
 export ZSH="$HOME/.oh-my-zsh"
@@ -27,8 +30,6 @@ alias vim="nvim"
 alias mp-dl="yt-dlp -f bestaudio -x --audio-format mp3 --audio-quality 0 --add-metadata --embed-thumbnail"
 
 # ====== PATH supplémentaires ======
-# pipx — binaires installés par pipx
-export PATH="$PATH:$HOME/.local/bin"
 export PATH="$PATH:$HOME/.gem/ruby/2.6.0/bin"
 
 # rbenv — initialisé seulement s'il est présent
