@@ -109,24 +109,6 @@ source $ZSH/oh-my-zsh.sh
 alias vim="nvim"
 alias reroute_lm_server="ssh -fN -L 1235:localhost:1234 shaheen@192.168.1.77"
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-# Ne s'exécute que si miniconda est installé dans $HOME
-if [[ -x "$HOME/miniconda3/bin/conda" ]]; then
-    __conda_setup="$("$HOME/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
-    if [ $? -eq 0 ]; then
-        eval "$__conda_setup"
-    else
-        if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then
-            . "$HOME/miniconda3/etc/profile.d/conda.sh"
-        else
-            export PATH="$HOME/miniconda3/bin:$PATH"
-        fi
-    fi
-    unset __conda_setup
-fi
-# <<< conda initialize <<<
-
 fastfetch
 alias mp-dl="yt-dlp -f bestaudio -x --audio-format mp3 --audio-quality 0 --add-metadata --embed-thumbnail"
 
@@ -134,8 +116,6 @@ alias mp-dl="yt-dlp -f bestaudio -x --audio-format mp3 --audio-quality 0 --add-m
 # Created by `pipx`
 export PATH="$PATH:$HOME/.local/bin"
 
-# LM Studio CLI (lms)
-export PATH="$PATH:$HOME/.cache/lm-studio/bin"
 export PATH="$PATH:$HOME/.gem/ruby/2.6.0/bin"
 
 # rbenv — initialisé seulement s'il est présent
