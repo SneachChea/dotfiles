@@ -57,6 +57,9 @@ fi
 # ── 5. Install oh-my-zsh ──────────────────────────────────────
 if [ ! -d "$HOME/.oh-my-zsh" ]; then
   info "Installing oh-my-zsh..."
+  # Mémorise si oh-my-zsh va créer lui-même le .zshrc : son template ne
+  # doit pas être sauvegardé comme « ancienne config » à la copie finale
+  [ -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ] || ZSHRC_CREATED_BY_OMZ=1
   sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended --keep-zshrc
 else
   info "oh-my-zsh is already installed."
@@ -107,19 +110,29 @@ info "Setting up fzf shell integration..."
 
 # ── 8. Copy .zshrc ───────────────────────────────────────────
 info "Installing .zshrc..."
+# La nouvelle config est d'abord posée à côté : si cette copie échoue,
+# rien d'existant n'a été touché
+cp "$DOTFILES_DIR/.zshrc" "$HOME/.zshrc.new"
 if [ -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ]; then
   BACKUP="$HOME/.zshrc.backup.$(date +%Y%m%d%H%M%S)"
   warn "Backing up existing .zshrc to $BACKUP"
-  # mv ne suit pas les liens symboliques : un lien est déplacé tel quel
-  # et le cp final crée un vrai fichier régulier
-  mv "$HOME/.zshrc" "$BACKUP"
+  # Sauvegardes pendant que le .zshrc actif est encore en place : si une
+  # copie échoue (set -e), rien n'a été déplacé
+  if [ -f "$HOME/.zshrc" ]; then
+    cp "$HOME/.zshrc" "$BACKUP"      # suit le lien : le contenu est sauvegardé
+  else
+    # lien cassé ou spécial : copié tel quel, sans valeur bloquante
+    cp -P "$HOME/.zshrc" "$BACKUP" 2>/dev/null || true
+  fi
   # Copie compatible avec la désinstallation d'oh-my-zsh, qui restaure
   # .zshrc.pre-oh-my-zsh s'il existe — sans écraser un vrai backup omz
-  if [ ! -e "$HOME/.zshrc.pre-oh-my-zsh" ] && [ ! -L "$HOME/.zshrc.pre-oh-my-zsh" ] && [ -f "$BACKUP" ]; then
+  # ni sauvegarder un template que oh-my-zsh vient de créer
+  if [ "${ZSHRC_CREATED_BY_OMZ:-0}" -eq 0 ] && [ ! -e "$HOME/.zshrc.pre-oh-my-zsh" ] && [ ! -L "$HOME/.zshrc.pre-oh-my-zsh" ] && [ -f "$BACKUP" ]; then
     cp "$BACKUP" "$HOME/.zshrc.pre-oh-my-zsh"
   fi
+  rm -f "$HOME/.zshrc"
 fi
-cp "$DOTFILES_DIR/.zshrc" "$HOME/.zshrc"
+mv "$HOME/.zshrc.new" "$HOME/.zshrc"
 info "Done! .zshrc installed at $HOME/.zshrc"
 
 echo
