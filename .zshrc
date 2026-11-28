@@ -48,8 +48,8 @@ setopt correct
 # ====== Bandeau système ======
 # Uniquement dans un terminal de premier niveau. Le filtre SHLVL + TMUX
 # couvre tmux (même lancé hors shell) et les shells imbriqués ou lancés
-# par des outils ; il est contourné seulement quand SHLVL et TMUX sont
-# absents tous les deux (docker exec, sudo -i).
+# par des outils ; il laisse passer un shell où TMUX est vide et où SHLVL
+# vaut 1 (docker exec, sudo -i).
 if [[ $SHLVL -eq 1 && -z $TMUX ]] && command -v fastfetch >/dev/null 2>&1; then
   fastfetch
 fi
