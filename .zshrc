@@ -1,6 +1,10 @@
 # If you come from bash you might have to change your $PATH.
 # export PATH=$HOME/bin:/usr/local/bin:$PATH
 
+# ====== PATH ======
+# Homebrew (macOS Apple Silicon) — ajouté seulement s'il est installé
+[ -d /opt/homebrew/bin ] && export PATH="$PATH:/opt/homebrew/bin"
+
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 
@@ -105,36 +109,40 @@ source $ZSH/oh-my-zsh.sh
 alias vim="nvim"
 alias reroute_lm_server="ssh -fN -L 1235:localhost:1234 shaheen@192.168.1.77"
 
-export PATH="$PATH:/opt/homebrew/bin/"
-export PATH=$PATH:/Users/shaheenacheche/miniconda3/lib/python3.9/site-packages/
-
 # >>> conda initialize >>>
 # !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/Users/shaheenacheche/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/Users/shaheenacheche/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/Users/shaheenacheche/miniconda3/etc/profile.d/conda.sh"
+# Ne s'exécute que si miniconda est installé dans $HOME
+if [[ -x "$HOME/miniconda3/bin/conda" ]]; then
+    __conda_setup="$("$HOME/miniconda3/bin/conda" 'shell.zsh' 'hook' 2> /dev/null)"
+    if [ $? -eq 0 ]; then
+        eval "$__conda_setup"
     else
-        export PATH="/Users/shaheenacheche/miniconda3/bin:$PATH"
+        if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then
+            . "$HOME/miniconda3/etc/profile.d/conda.sh"
+        else
+            export PATH="$HOME/miniconda3/bin:$PATH"
+        fi
     fi
+    unset __conda_setup
 fi
-unset __conda_setup
 # <<< conda initialize <<<
 
 fastfetch
 alias mp-dl="yt-dlp -f bestaudio -x --audio-format mp3 --audio-quality 0 --add-metadata --embed-thumbnail"
 
 
-# Created by `pipx` on 2024-01-12 10:22:43
-export PATH="$PATH:/Users/shaheenacheche/.local/bin"
+# Created by `pipx`
+export PATH="$PATH:$HOME/.local/bin"
 
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/shaheenacheche/.cache/lm-studio/bin"
-export PATH=$PATH:/Users/shaheenacheche/.gem/ruby/2.6.0/bin
+# LM Studio CLI (lms)
+export PATH="$PATH:$HOME/.cache/lm-studio/bin"
+export PATH="$PATH:$HOME/.gem/ruby/2.6.0/bin"
+
+# rbenv — initialisé seulement s'il est présent
 export PATH="$HOME/.rbenv/bin:$PATH"
-eval "$(rbenv init -)"
+if command -v rbenv >/dev/null 2>&1; then
+  eval "$(rbenv init -)"
+fi
 
 # ====== FZF (fuzzy finder) ======
 # active les bindings (Ctrl-R, Ctrl-T, Alt-C)
