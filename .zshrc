@@ -46,6 +46,4 @@ fi
 setopt correct
 
 # ====== Config locale (spécifique à chaque machine, non versionnée) ======
-# Exemple :
-# alias reroute_lm_server="ssh -fN -L 1235:localhost:1234 shaheen@192.168.1.77"
 [ -f ~/.zshrc.local ] && source ~/.zshrc.local
