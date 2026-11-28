@@ -107,10 +107,17 @@ info "Setting up fzf shell integration..."
 
 # ── 8. Copy .zshrc ───────────────────────────────────────────
 info "Installing .zshrc..."
-if [ -f "$HOME/.zshrc" ]; then
+if [ -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ]; then
   BACKUP="$HOME/.zshrc.backup.$(date +%Y%m%d%H%M%S)"
   warn "Backing up existing .zshrc to $BACKUP"
-  cp "$HOME/.zshrc" "$BACKUP"
+  # mv ne suit pas les liens symboliques : un lien est déplacé tel quel
+  # et le cp final crée un vrai fichier régulier
+  mv "$HOME/.zshrc" "$BACKUP"
+  # Copie compatible avec la désinstallation d'oh-my-zsh, qui restaure
+  # .zshrc.pre-oh-my-zsh s'il existe — sans écraser un vrai backup omz
+  if [ ! -e "$HOME/.zshrc.pre-oh-my-zsh" ] && [ ! -L "$HOME/.zshrc.pre-oh-my-zsh" ] && [ -f "$BACKUP" ]; then
+    cp "$BACKUP" "$HOME/.zshrc.pre-oh-my-zsh"
+  fi
 fi
 cp "$DOTFILES_DIR/.zshrc" "$HOME/.zshrc"
 info "Done! .zshrc installed at $HOME/.zshrc"
