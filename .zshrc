@@ -45,5 +45,14 @@ fi
 
 setopt correct
 
+# ====== Bandeau système ======
+# Seulement dans un terminal de premier niveau : pas dans tmux, les shells
+# imbriqués ni ceux lancés par des outils (agents, scripts, éditeurs)
+if [[ $SHLVL -eq 1 ]]; then
+  fastfetch
+fi
+
 # ====== Config locale (spécifique à chaque machine, non versionnée) ======
-[ -f ~/.zshrc.local ] && source ~/.zshrc.local
+if [ -f ~/.zshrc.local ]; then
+  source ~/.zshrc.local
+fi
