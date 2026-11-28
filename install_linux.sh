@@ -128,19 +128,23 @@ fi
 
 # ── 10. Copy .zshrc ───────────────────────────────────────────
 info "Installing .zshrc..."
-# La nouvelle config est d'abord posée à côté : si cette copie échoue,
-# rien d'existant n'a été touché
-cp "$DOTFILES_DIR/.zshrc" "$HOME/.zshrc.new"
+# Staging via mktemp : un .zshrc.new résiduel (crash antérieur ou lien
+# planté) ne peut ni écraser la config active ni créer un lien
+# auto-référent, et deux runs concurrents ont chacun leur fichier.
+STAGE="$(mktemp "$HOME/.zshrc.stage.XXXXXX")"
+cp "$DOTFILES_DIR/.zshrc" "$STAGE" || { echo "ERROR: cannot stage new .zshrc" >&2; rm -f "$STAGE"; false; }
+chmod 644 "$STAGE"
 if [ -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ]; then
   BACKUP="$HOME/.zshrc.backup.$(date +%Y%m%d%H%M%S)"
   warn "Backing up existing .zshrc to $BACKUP"
   # Sauvegardes pendant que le .zshrc actif est encore en place : si une
-  # copie échoue (set -e), rien n'a été déplacé
+  # copie échoue (set -e), rien n'a été touché
   if [ -f "$HOME/.zshrc" ]; then
     cp "$HOME/.zshrc" "$BACKUP"      # suit le lien : le contenu est sauvegardé
+  elif [ -L "$HOME/.zshrc" ]; then
+    cp -P "$HOME/.zshrc" "$BACKUP"   # lien (même cassé) : copié tel quel
   else
-    # lien cassé ou spécial : copié tel quel, sans valeur bloquante
-    cp -P "$HOME/.zshrc" "$BACKUP" 2>/dev/null || true
+    warn "Type de .zshrc non géré (fifo/socket ?) : pas de sauvegarde"
   fi
   # Copie compatible avec la désinstallation d'oh-my-zsh, qui restaure
   # .zshrc.pre-oh-my-zsh s'il existe — sans écraser un vrai backup omz
@@ -148,9 +152,10 @@ if [ -e "$HOME/.zshrc" ] || [ -L "$HOME/.zshrc" ]; then
   if [ "${ZSHRC_CREATED_BY_OMZ:-0}" -eq 0 ] && [ ! -e "$HOME/.zshrc.pre-oh-my-zsh" ] && [ ! -L "$HOME/.zshrc.pre-oh-my-zsh" ] && [ -f "$BACKUP" ]; then
     cp "$BACKUP" "$HOME/.zshrc.pre-oh-my-zsh"
   fi
-  rm -f "$HOME/.zshrc"
 fi
-mv "$HOME/.zshrc.new" "$HOME/.zshrc"
+# Renommage direct par-dessus l'ancienne config : pas de fenêtre sans
+# .zshrc, pas de course entre runs
+mv "$STAGE" "$HOME/.zshrc"
 
 info "Done! .zshrc installed at $HOME/.zshrc"
 echo
